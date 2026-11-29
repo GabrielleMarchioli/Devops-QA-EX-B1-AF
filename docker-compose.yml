@@ -60,6 +60,33 @@ services:
     ports:
       - "8000:8000"
 
+  # AF: classificacao de competencia via ML
+  ml-service:
+    build: ./servicos/ml-service
+    container_name: educacao-ml-service
+    ports:
+      - "8001:8000"
+
+  # AF: recomendacao via RAG sobre documentos institucionais
+  rag-service:
+    build: ./servicos/rag-service
+    container_name: educacao-rag-service
+    ports:
+      - "8003:8000"
+
+  # AF: agente de IA que orquestra ml-service + rag-service, com autorizacao
+  agente-service:
+    build: ./servicos/agente-service
+    container_name: educacao-agente-service
+    environment:
+      ML_SERVICE_URL: http://ml-service:8000/classificar
+      RAG_SERVICE_URL: http://rag-service:8000/recomendacao
+    ports:
+      - "8002:8000"
+    depends_on:
+      - ml-service
+      - rag-service
+
   # Desafio 4: broker interno de eventos
   rabbitmq:
     image: rabbitmq:3.13-management
